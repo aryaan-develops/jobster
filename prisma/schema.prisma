@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(SEEKER)
+  createdAt DateTime @default(now())
+
+  jobs         Job[]         @relation("EmployerJobs")
+  applications Application[] @relation("SeekerApplications")
+}
+
+model Job {
+  id              Int      @id @default(autoincrement())
+  title           String
+  description     String
+  company         String
+  location        String
+  salary          Int?
+  experienceLevel String
+  jobType         String
+  isApproved      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  employer   User   @relation("EmployerJobs", fields: [employerId], references: [id])
+  employerId Int
+
+  applications Application[]
+
+  @@index([title])
+  @@index([location])
+  @@index([jobType])
+  @@index([experienceLevel])
+}
+
+model Application {
+  id          Int               @id @default(autoincrement())
+  resumeUrl   String
+  coverLetter String
+  status      ApplicationStatus @default(APPLIED)
+  createdAt   DateTime          @default(now())
+
+  job   Job @relation(fields: [jobId], references: [id])
+  jobId Int
+
+  seeker   User @relation("SeekerApplications", fields: [seekerId], references: [id])
+  seekerId Int
+
+  @@index([jobId])
+  @@index([seekerId])
+}
