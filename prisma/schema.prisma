@@ -1,9 +1,10 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -20,7 +21,7 @@ enum ApplicationStatus {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   name      String
   email     String   @unique
   password  String
@@ -32,7 +33,7 @@ model User {
 }
 
 model Job {
-  id              Int      @id @default(autoincrement())
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
   title           String
   description     String
   company         String
@@ -44,7 +45,7 @@ model Job {
   createdAt       DateTime @default(now())
 
   employer   User   @relation("EmployerJobs", fields: [employerId], references: [id])
-  employerId Int
+  employerId String @db.ObjectId
 
   applications Application[]
 
@@ -55,17 +56,17 @@ model Job {
 }
 
 model Application {
-  id          Int               @id @default(autoincrement())
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
   resumeUrl   String
   coverLetter String
   status      ApplicationStatus @default(APPLIED)
   createdAt   DateTime          @default(now())
 
-  job   Job @relation(fields: [jobId], references: [id])
-  jobId Int
+  job   Job    @relation(fields: [jobId], references: [id])
+  jobId String @db.ObjectId
 
-  seeker   User @relation("SeekerApplications", fields: [seekerId], references: [id])
-  seekerId Int
+  seeker   User   @relation("SeekerApplications", fields: [seekerId], references: [id])
+  seekerId String @db.ObjectId
 
   @@index([jobId])
   @@index([seekerId])
